@@ -68,6 +68,7 @@ const float LIQUID_AMP  = 0.03;  // uv the liquid flow moves the picture at full
 const float DRIP_MAX    = 0.35;  // how far the longest drip runs by the end of a bar at full press
 const float BLOOM_R     = 0.035; // bloom radius (uv) at full press
 const float EDGE_PX     = 1.5;   // edge detector reach in pixels
+const float EDGE_FLOOR  = 0.04;  // luma step under which the neon edges fade out: the camera's grain, not an outline
 const float SLIT_SPEED  = 0.006; // uv per frame the past streams away from the slit
 const vec2  PATCH_GRID  = vec2(7.0, 4.0); // patches live one per cell of this grid, at most
 const float PATCH_SHARE = 0.4;   // share of cells holding a patch at full press (a light press: about 1 in 12)
@@ -317,9 +318,17 @@ vec3 bloom(vec2 q, vec3 c, float kick) {
 // Neon edges: the picture's outlines lit in one colour that moves on every beat, over a darkened picture.
 vec3 edges(vec2 q, vec3 c, float kick) {
   vec2 px = EDGE_PX / max(RENDERSIZE, vec2(1.0));
-  float lx = lumaOf(IMG_NORM_PIXEL(inputImage, q + vec2(px.x, 0.0)).rgb) - lumaOf(IMG_NORM_PIXEL(inputImage, q - vec2(px.x, 0.0)).rgb);
-  float ly = lumaOf(IMG_NORM_PIXEL(inputImage, q + vec2(0.0, px.y)).rgb) - lumaOf(IMG_NORM_PIXEL(inputImage, q - vec2(0.0, px.y)).rgb);
-  float e = clamp(length(vec2(lx, ly)) * 6.0, 0.0, 1.0);
+  // four diagonal reads, each landing between pixels so the texture filter averages a 2x2 block:
+  // a difference across the pair on each side halves the sensor's noise and keeps a real edge's full step
+  float tl = lumaOf(IMG_NORM_PIXEL(inputImage, q + vec2(-px.x, px.y)).rgb);
+  float tr = lumaOf(IMG_NORM_PIXEL(inputImage, q + px).rgb);
+  float bl = lumaOf(IMG_NORM_PIXEL(inputImage, q - px).rgb);
+  float br = lumaOf(IMG_NORM_PIXEL(inputImage, q + vec2(px.x, -px.y)).rgb);
+  float lx = (tr + br - tl - bl) * 0.5;
+  float ly = (tl + tr - bl - br) * 0.5;
+  float g = length(vec2(lx, ly));
+  // steps the size of the grain fade out softly; anything clearly above it is lit exactly as strongly as before
+  float e = clamp(g * 6.0, 0.0, 1.0) * smoothstep(0.5 * EDGE_FLOOR, 1.5 * EDGE_FLOOR, g);
   vec3 neon = clamp(hueRotate(vec3(1.0, 0.15, 0.6), fract(floor(BEAT) * 0.381966)), 0.0, 1.0);
   vec3 lit = c * 0.25 + neon * e * (1.0 + 0.6 * kick + 0.5 * highsNow());
   return mix(c, lit, fx_edges);
