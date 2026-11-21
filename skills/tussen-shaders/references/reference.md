@@ -20,8 +20,8 @@ file with no header is a shader with no parameters.
 | `long` (`int`) | a parameter, a whole number `MIN`..`MAX`: give both, or it is 0..1 |
 | `event` | a parameter, 1 for the one frame its drive rises past a half |
 | `point2D`, `color` | one parameter per component (`center_x`, `center_y`; `tint_r` … `tint_a`), put back together under the input's name as a `vec2` / `vec4` |
-| `audioFFT` | the spectrum of the `main` mix: 256 bins, low first, each bin's amplitude (a full-scale sine reads 1), bin `k` at `k × rate / 512` Hz |
-| `audio` | the waveform of the `main` mix: 512 samples, `0.5 + s / 2` (0.5 is silence) |
+| `audioFFT` | the spectrum of the audio mix the video mix goes with (`main` unless `set_video_mix_audio` says another): 256 bins, low first, each bin's amplitude (a full-scale sine reads 1), bin `k` at `k × rate / 512` Hz |
+| `audio` | the waveform of the audio mix the video mix goes with (`main` unless `set_video_mix_audio` says another): 512 samples, `0.5 + s / 2` (0.5 is silence) |
 | `depth` | the depth map of the mix's first input (or the one `bind` names), one per shader |
 
 Every parameter, whatever its type, is a `float` uniform under its bare name.

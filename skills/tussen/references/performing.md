@@ -102,8 +102,10 @@ practice:
 
 - Declare `{ "NAME": "spectrum", "TYPE": "audioFFT" }` (256 bins, low notes
   first; read `IMG_NORM_PIXEL(spectrum, vec2(x, 0.25)).r`) or `"audio"`
-  (a 512-sample waveform, 0.5 is silence). Both are the `main` mix: **a
-  source that isn't in `main` doesn't move the shader.**
+  (a 512-sample waveform, 0.5 is silence). Both are the audio mix the video mix goes with, `main` unless set: **a
+  source that isn't in that mix doesn't move the shader**.
+  `set_video_mix_audio {mix, audio}` points a video mix at another audio
+  mix (`main` clears it).
 - Raw bins are small. Average a band and multiply by a `gain` parameter
   (about 5), then clamp.
 - The beat: `PHASE` (0..1 within the beat; `exp(-5.0 * PHASE)` is a flash

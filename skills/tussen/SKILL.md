@@ -123,6 +123,7 @@ Names you will get wrong otherwise:
 |---|---|
 | an output from the camera | `add_input {name:"cam", kind:"camera"}` feeds a video mix by itself (the one an output shows, else the first, else a new `Video 1`); then `add_video_output {name:"stage", ndi?}` (shaders live on the mix, see [sound and control](references/sound-and-control.md)) |
 | two pictures combined | `set_mix_inputs {mix, inputs:["cam", {"name":"plate","channel":"td"}]}`; a shader's `image` inputs named `cam` and `plate` read them by name (`set_shader_bind` to say otherwise) |
+| shaders that follow a mix of your own, and a take's video with its sound | `add_mix {name:"Recording", kind:"audio", inputs:[…]}`, then `set_video_mix_audio {mix:"stage", audio:"Recording"}` |
 | a shader on the picture | write `shaders/x.fs`, then `add_shader {mix, file, index?}`, then `list_shaders` (its `missing` says what reads black) |
 | change a shader | read it (`list_shaders` gives each shader's `path`), then `check_shader {mix, slot, source}` with the whole new text: write the file only if `ok` (the hub reloads it within ¼ s); if not, fix `error.line` (a line in the source you sent) and check again. A broken save never stops the picture, but checking first means the operator never sees an error |
 | a slider follows a pad's pressure | `set_controller_mapping {controller:"launchpad-x", rows:[{control:"pad/4/3/pressure", action:"video/<mix>/<slot>/<param>", response:"jump"}]}` (or source `{"osc":"/tussen/local/midi/…"}` for the exact address) |
