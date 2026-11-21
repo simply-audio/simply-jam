@@ -57,6 +57,12 @@ Shaders I believe in: ISF GLSL files (`.fs`) that tussen runs on a video output'
 | [`beams`](beams.fs) | beams: a dark stage cut by gel-coloured beams falling through haze. The figure stands lit in them and throws its shadow down the shafts; the room sinks into the dark. The beams pan to new places on each beat and trade gels on each bar; kicks flare and widen them, the mids thicken the haze, the hats glint dust in the light. | depth, sound | whole-look, figure, depth, sound, beat, pressure | 18 | 3 |
 | [`shadows`](shadows.fs) | shadows: three coloured lamps throw three shadows of the figure on the wall behind; where one lamp is blocked the wall takes the other two's colour, and the figure stands lit white in front. Kicks throw the shadows apart, the mids sway them, the outer two trail the figure's moves, and the lamps trade colours on each bar. | depth, sound | whole-look, figure, depth, sound, beat, pressure | 16 | 4 |
 
+## Composites
+
+| Shader | What it does | Needs | Tags | Parameters | Passes |
+|---|---|---|---|---|---|
+| [`pip`](pip.fs) | Picture in picture: a second picture (the image input named inset) as a smaller picture with rounded corners and a soft shadow in the bottom-right corner, over the picture that comes in. It can zoom into the inset's picture, and its aspect sets the inset's own shape, so a camera stretched to the frame's shape on the way comes out true. Still by default; with react up, each kick swells the inset a little and deepens its shadow. | sound, two pictures (inputImage, inset) | overlay, two-pictures, sound | 10 | 2 |
+
 ## Performance pads
 
 | Shader | What it does | Needs | Tags | Parameters | Passes |
