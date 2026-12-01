@@ -45,7 +45,8 @@ this"* and carry on with what exists.
 4. **Ask before anything that appears on someone's screen or asks for a
    permission**: a fullscreen window output, a camera or screen capture, an
    app audio tap. NDI outputs are invisible until received: the safe
-   default.
+   default. (On Windows `permissions` lists none: Windows asks tussen
+   for no permissions, so nothing prompts there.)
 5. **Check every change** (`list_shaders`, `get_state`). A shader that
    fails to compile keeps the last good version running, so a save never
    blacks the screen, but your change didn't happen either.
@@ -122,7 +123,7 @@ Names you will get wrong otherwise:
 | goal | calls |
 |---|---|
 | an output from the camera | `add_input {name:"cam", kind:"camera"}` feeds a video mix by itself (the one an output shows, else the first, else a new `Video 1`); then `add_video_output {name:"stage", ndi?}` (shaders live on the mix, see [sound and control](references/sound-and-control.md)) |
-| two pictures combined | `set_mix_inputs {mix, inputs:["cam", {"name":"plate","channel":"td"}]}`; a shader's `image` inputs named `cam` and `plate` read them by name (`set_shader_bind` to say otherwise) |
+| two pictures combined | `set_mix_inputs {mix, inputs:["cam", {"name":"plate","channel":"stage"}]}`; a shader's `image` inputs named `cam` and `plate` read them by name (`set_shader_bind` to say otherwise) |
 | copy a set of looks to another mix or vibe | `stack_copy {mix:"Performance"}`, switch vibes if wanted (`layer_switch`), then `stack_paste {mix:"Meeting Video", controls?}`: one undo; it replaces that mix's looks, copies their shader files and moves the controller rows that play them (`controls`: `take` default, `share`, `none`); `get_state` → `clipboard.stack` says what is on it; refused with an empty clipboard or an unsaved vibe |
 | lower audio CPU or tighten monitoring latency | `set_buffer_frames {frames: 1024}` (hub default, `[audio] buffer_frames`, 512 default); `set_buffer_frames {frames: 128, dest: "headphones"}` (`dest` or `channel` override, `0` clears; `get_state` → `buffer_frames`) |
 | shaders that follow a mix of your own, and a take's video with its sound | `add_mix {name:"Recording", kind:"audio", inputs:[…]}`, then `set_video_mix_audio {mix:"stage", audio:"Recording"}` |
@@ -146,7 +147,7 @@ Names you will get wrong otherwise:
 ## Mappings
 
 - **Everything that drives something is a mapping row**, in the running mapping set `~/.config/tussen/mappings/<set>/`. A controller has `<controller>.toml`. **An OSC input has `<input>.toml`** (`model = "osc"`; the shared port's input is `osc`): its `control` is an OSC address pattern (`*` = one segment), matching only messages arriving on that input.
-- **Drive a plugin parameter**: a row `action = "plugin/<slot>/<param-id>"`, with `response = "jump"` for a sender that should move it at once (the default is pickup), an optional `range` (part of the parameter) and `curve` (`linear` | `exp` | `log`). From an OSC sender: `set_controller_mapping {controller: "osc", rows: [{control: "/td/slider/1", action: "plugin/bus/1", response: "jump", curve: "exp"}]}`.
+- **Drive a plugin parameter**: a row `action = "plugin/<slot>/<param-id>"`, with `response = "jump"` for a sender that should move it at once (the default is pickup), an optional `range` (part of the parameter) and `curve` (`linear` | `exp` | `log`). From an OSC sender: `set_controller_mapping {controller: "osc", rows: [{control: "/vj/slider/1", action: "plugin/bus/1", response: "jump", curve: "exp"}]}`.
 - **`response = "reset"`** puts the action back where it is saved on the press: a gain, pan, mute or solo (`mix/<mix>/channel/<input>/…`, any audio mix), an output mute, or a plugin/shader parameter. Pushing a MIDI Fighter Twister knob resets what it drives (the knob goes back to its fixed value, the ring follows); any push your mapping leaves unmapped does this.
 - **Send an address on to an output as another**: a row on the OSC input, `action = "osc/<output>/<address>"`, optional `range` (the first number `v` becomes `lo + v·(hi − lo)`). Every argument goes along, timed like the original, whatever the output's filter says. To drop the original, exclude it in the output's filter: `update_destination {name, filter: ["/flux/", "-/flux/beat"]}`.
 - **The hub's own signals have a mapping file too**: `~/.config/tussen/mappings/<set>/local.toml`, `model = "local"`, with the same rows (`range`, `curve`, `response`). Its `control` is one of the hub's own addresses: a mix's features `/tussen/local/mix/<mix>/level|peak|onset` (made for each mix that is playing while something listens; `main` on a fresh hub), the clock `/tussen/local/clock/bpm|beat|phase|running|onbeat`, a vibe's offered knob `/tussen/local/knob/<name>`. A plugin following the default mix's level: `set_controller_mapping {controller: "local", rows: [{control: "/tussen/local/mix/main/level", action: "plugin/bus/1", response: "jump", range: [0.2, 0.6]}]}`. A shader parameter following a vibe's knob: `{control: "/tussen/local/knob/drop", action: "video/<mix>/<shader>/<param>"}`.

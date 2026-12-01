@@ -9,7 +9,7 @@ Where the sound lives, how to pick what you hear, and how to drive tussen over O
 - **The layer calls:** `list_layers {layer?}` (`layer` is `setup`, `vibe` or `mappings`); `layer_switch {layer: "vibe", name, at: "next_bar"}`; `layer_edit {layer: "vibe", name, edit}` (only `tempo`, `offers` and the looks); `layer_save|layer_lock|layer_revert {layer, name?}`; `layer_new|layer_rename|layer_delete|layer_save_as`; `vibe_try {take, vibe?, setup?}`; `reload {config?, vibe?, setup?}`. Sound uses its own calls: `set_mix_gain`, `add_to_mix`, `update_destination`, `update_input`, `plugin_load`; they write the running setup. A setup edited by hand shows in `changed_on_disk` and `reload {setup}` takes it in.
 - `get_state` shows `layers.vibe` (current, pending, dirty, locked) and `layers.setup` (`layer`: current, dirty, locked, `missing` lists outputs and channels this machine lacks; `vibe`, `mappings`: what it starts with). `layers.mappings.missing` lists the mixes the mapping rows name that this machine lacks (kind `video_mix` or `mix`); `rebind {from: "<missing mix>", to: "<existing mix of the same kind>"}` points every mapping row naming it at one that exists, as one undo step (the same call rebinds a missing output or channel).
 - A breakdown-style move (the mic up, a send narrowed) is a gain, a pad, or another setup switched by hand, never a vibe switch.
-- A destination's `timing`, an announced device's follow switch, an output's `mute`, an OSC input's `filter`/`prefix` and inputs' and outputs' `enabled` are all in the setup.
+- A destination's `timing` and own `delay_ms` (an announced device's as `[sync.device.<name>] delay_ms`), an output's `mute`, an OSC input's `filter`/`prefix` and inputs' and outputs' `enabled` are all in the setup.
 
 ## Pick what you hear: mute an output
 
@@ -18,6 +18,10 @@ Main can play on several devices at once (laptop speakers, headphones, the PA). 
 - `update_destination {name, mute: true}` on an `audio_out` output: it fades out and plays silence with its device open, so unmuting is instant. Saved in the setup, undoable.
 - A pad or OSC can do it live: the action `out/<output>/mute` (or `out/#n/mute`), a switch; over OSC `/tussen/action/out/<output>/mute` with 1 or 0. Live means not saved; an `update_destination {mute}` takes over from it.
 - `get_state` shows `destinations[].output.mute` and, while a controller holds it, `live_mute`.
+
+Any output can also wait longer than the rest:
+
+- `update_destination {name, delay_ms}` (0–5000): that output waits this much more on top of raw or aligned, its OSC and its audio alike (a receiver whose picture lags, over NDI). Any output, an announced device's included. Saved in the setup, undoable. `get_state` shows `destinations[].delay_ms`; `alignment_ms` is the slowest input's offset alone.
 
 ## Effects on one input or one output
 
@@ -68,7 +72,7 @@ Main can play on several devices at once (laptop speakers, headphones, the PA). 
 
 - **The file.** `~/.config/tussen/setups/<name>/setup.toml`: inputs (`[[input]]`, `[midi]`, `[pad]`, `[ndi]`, `[[controller]]`), outputs (`[[dest]]`, `[[video]]`, `[sync]`, `hide_announced`, `[audio] sample_clock`) and routing (`[[mix]]`, each output's `filter`/`mix`, mutes, `[[plugin]]`), one row per input or output with every key, and on top `vibe = "…"` and `mappings = "…"`, what it starts with. `tussen.toml [layers] setup` names the running one (`default` unless set); with none the shipped setup runs. Every sound, input and output edit writes the running setup.
 - **The library.** `list_layers {layer: "setup"}` (each with `vibe`, `mappings`); `layer_new {layer: "setup", name, from?}`, `layer_save_as` (then runs), `layer_rename`, `layer_delete` (never the running one), `layer_lock`, `layer_save`, `layer_revert`. No `layer_open`/`layer_edit`: a setup is edited while it runs.
-- **Look before you switch**: `layer_load {layer: "setup", name}` changes nothing and lists `changes` in words (*room: Fake Speakers → Fake Headphones*, *td: unchanged*).
-- **Switch**: `layer_switch {layer: "setup", name}`, at once, by hand only (`at` is refused; no action switches a setup). Refused before anything changes if it names a vibe or mapping set this Mac lacks. Only what differs changes: td is never reconnected, a new audio device opens before the old fades out, a plugin both share keeps playing; then the vibe and mappings it names switch. The answer's `also` lists those. **Never an undo entry**: switch back. Never change the performer's running setup without asking.
+- **Look before you switch**: `layer_load {layer: "setup", name}` changes nothing and lists `changes` in words (*room: Fake Speakers → Fake Headphones*, *visuals: unchanged*).
+- **Switch**: `layer_switch {layer: "setup", name}`, at once, by hand only (`at` is refused; no action switches a setup). Refused before anything changes if it names a vibe or mapping set this Mac lacks. Only what differs changes: an output with the same name and target is never reconnected, a new audio device opens before the old fades out, a plugin both share keeps playing; then the vibe and mappings it names switch. The answer's `also` lists those. **Never an undo entry**: switch back. Never change the performer's running setup without asking.
 - **Start with what runs**: `set_setup_starts {vibe?, mappings?}` (absent: what runs now) writes the running setup's `vibe`/`mappings`. `layers.setup.vibe`/`.mappings` say what it starts with.
 - `set_setups_folder {path?}` moves the folder, read at the next start.

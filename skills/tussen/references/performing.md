@@ -168,8 +168,8 @@ $B ctl set_controller_mapping '{"controller":"launchpad-x","rows":[{"control":"p
 - The app's Video tab shows any output's picture (its pills, one per output), sending
   nothing: a private check.
 - A swap from a pad cuts an input to another channel on the bar
-  (`swap/video/stage/input/plate/td/ndi-2/next/bar`) or fades it
-  (`swap/video/stage/fade/plate/4/td/ndi-2/next/bar`: 4 beats).
+  (`swap/video/stage/input/plate/stage/ndi-2/next/bar`) or fades it
+  (`swap/video/stage/fade/plate/4/stage/ndi-2/next/bar`: 4 beats).
 
 ## Learned on stage
 
